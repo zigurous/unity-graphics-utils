@@ -3,14 +3,12 @@
 namespace Zigurous.Graphics
 {
     /// <summary>
-    /// Generates a new cube mesh with 3 submeshes (one for each axis) and
-    /// applies it to the mesh filter.
+    /// Creates a procedural cube mesh with 3 submeshes (one for each axis) and
+    /// applies it to a mesh filter.
     /// </summary>
-    [ExecuteAlways]
     [AddComponentMenu("Zigurous/Graphics/Cube Mesh 3")]
     [HelpURL("https://docs.zigurous.com/com.zigurous.graphics/api/Zigurous.Graphics/CubeMesh3")]
-    [RequireComponent(typeof(MeshFilter))]
-    public sealed class CubeMesh3 : MonoBehaviour
+    public sealed class CubeMesh3 : ProceduralMeshBehaviour
     {
         /// <summary>
         /// The triangles of the cube for the faces in the x-axis (Read only).
@@ -27,30 +25,8 @@ namespace Zigurous.Graphics
         /// </summary>
         public static readonly int[] trianglesZ = new int[] { 0, 2, 3, 0, 3, 1, 10, 6, 7, 10, 7, 11 };
 
-        private void Awake()
-        {
-            Apply();
-        }
-
-        /// <summary>
-        /// Applies a new cube mesh to the mesh filter.
-        /// </summary>
-        public void Apply()
-        {
-            MeshFilter filter = GetComponent<MeshFilter>();
-
-            if (Application.isPlaying) {
-                filter.mesh = Create();
-            } else {
-                filter.sharedMesh = Create();
-            }
-        }
-
-        /// <summary>
-        /// Creates a new cube mesh with 3 submeshes (one for each axis).
-        /// </summary>
-        /// <returns>The new cube mesh.</returns>
-        public Mesh Create()
+        /// <inheritdoc/>
+        public override Mesh Create()
         {
             Mesh mesh = CubeMesh.shared.Copy();
             mesh.name = "Cube-3";

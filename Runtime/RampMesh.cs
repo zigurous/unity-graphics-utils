@@ -3,45 +3,16 @@
 namespace Zigurous.Graphics
 {
     /// <summary>
-    /// Generates a new ramp mesh and applies it to the mesh filter.
+    /// Creates a procedural ramp mesh and applies it to a mesh filter.
     /// </summary>
-    [ExecuteAlways]
     [AddComponentMenu("Zigurous/Graphics/Ramp Mesh")]
     [HelpURL("https://docs.zigurous.com/com.zigurous.graphics/api/Zigurous.Graphics/RampMesh")]
-    [RequireComponent(typeof(MeshFilter))]
-    public sealed class RampMesh : MonoBehaviour
+    public sealed class RampMesh : ProceduralMeshBehaviour
     {
-        public float length = 1f;
+        [Delayed] public float length = 1f;
 
-        private void Awake()
-        {
-            Apply();
-        }
-
-        private void OnValidate()
-        {
-            Apply();
-        }
-
-        /// <summary>
-        /// Applies a new ramp mesh to the mesh filter.
-        /// </summary>
-        public void Apply()
-        {
-            MeshFilter filter = GetComponent<MeshFilter>();
-
-            if (Application.isPlaying) {
-                filter.mesh = Create();
-            } else {
-                filter.sharedMesh = Create();
-            }
-        }
-
-        /// <summary>
-        /// Creates a new ramp mesh.
-        /// </summary>
-        /// <returns>The new ramp mesh.</returns>
-        public Mesh Create()
+        /// <inheritdoc/>
+        public override Mesh Create()
         {
             Vector3[] corners = {
                 new Vector3( 0.5f, -0.5f,  0.5f),
@@ -55,7 +26,9 @@ namespace Zigurous.Graphics
             };
 
             Mesh mesh = CubeMesh.shared.Copy();
+            mesh.name = "Ramp";
             mesh.subMeshCount = 5;
+
             mesh.vertices = new Vector3[] {
                 corners[0], corners[1], corners[2], corners[3], // Front
                 corners[4], corners[5], corners[6], corners[7], // Back
@@ -65,11 +38,14 @@ namespace Zigurous.Graphics
                 corners[6], corners[4], corners[2], corners[0], // Right
             };
 
-            mesh.SetTriangles(CubeMesh6.trianglesRight, 0);
-            mesh.SetTriangles(CubeMesh6.trianglesLeft, 1);
-            mesh.SetTriangles(CubeMesh6.trianglesTop, 2);
-            mesh.SetTriangles(CubeMesh6.trianglesBottom, 3);
-            mesh.SetTriangles(CubeMesh6.trianglesFront, 4);
+            mesh.SetTriangles(CubeMesh6.trianglesRight, 0, false);
+            mesh.SetTriangles(CubeMesh6.trianglesLeft, 1, false);
+            mesh.SetTriangles(CubeMesh6.trianglesTop, 2, false);
+            mesh.SetTriangles(CubeMesh6.trianglesBottom, 3, false);
+            mesh.SetTriangles(CubeMesh6.trianglesFront, 4, false);
+
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
 
             return mesh;
         }

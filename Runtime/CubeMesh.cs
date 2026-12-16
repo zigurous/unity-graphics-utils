@@ -3,13 +3,11 @@
 namespace Zigurous.Graphics
 {
     /// <summary>
-    /// Generates a new cube mesh and applies it to the mesh filter.
+    /// Creates a procedural cube mesh and applies it to a mesh filter.
     /// </summary>
-    [ExecuteAlways]
     [AddComponentMenu("Zigurous/Graphics/Cube Mesh")]
     [HelpURL("https://docs.zigurous.com/com.zigurous.graphics/api/Zigurous.Graphics/CubeMesh")]
-    [RequireComponent(typeof(MeshFilter))]
-    public sealed class CubeMesh : MonoBehaviour
+    public sealed class CubeMesh : ProceduralMeshBehaviour
     {
         private static Mesh m_SharedMesh;
 
@@ -94,30 +92,8 @@ namespace Zigurous.Graphics
             new(0, 0), new(0, 1), new(1, 1), new(1, 0), // Right
         };
 
-        private void Awake()
-        {
-            Apply();
-        }
-
-        /// <summary>
-        /// Applies a new cube mesh to the mesh filter.
-        /// </summary>
-        public void Apply()
-        {
-            MeshFilter filter = GetComponent<MeshFilter>();
-
-            if (Application.isPlaying) {
-                filter.mesh = Create();
-            } else {
-                filter.sharedMesh = Create();
-            }
-        }
-
-        /// <summary>
-        /// Creates a new cube mesh.
-        /// </summary>
-        /// <returns>The new cube mesh.</returns>
-        public Mesh Create()
+        /// <inheritdoc/>
+        public override Mesh Create()
         {
             Mesh mesh = CubeMesh.shared.Copy();
             mesh.name = "Cube";
