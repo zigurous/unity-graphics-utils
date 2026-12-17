@@ -12,26 +12,24 @@ namespace Zigurous.Graphics
     {
         private const float TAU = 2f * Mathf.PI;
 
-        [Delayed] public float length = 10f;
+        [Delayed] public float length = 5f;
         [Delayed] public float fieldOfView = 45f;
         [Delayed] public int subdivisions = 16;
 
         /// <inheritdoc/>
         public override Mesh Create()
         {
-            Mesh mesh = new() { name = "Cone" };
+            Mesh mesh = new()
+            {
+                name = "Cone",
+                subMeshCount = 2,
+            };
 
-            Vector3[] vertices = new Vector3[subdivisions + 2];
+            Vector3[] vertices = new Vector3[subdivisions + 1];
             Vector3[] normals = new Vector3[vertices.Length];
             Vector2[] uvs = new Vector2[vertices.Length];
 
-            int bottomCenterIndex = subdivisions;
-            int topApexIndex = subdivisions + 1;
-
-            vertices[bottomCenterIndex] = Vector3.zero;
-            normals[bottomCenterIndex] = Vector3.down;
-            uvs[bottomCenterIndex] = new Vector2(0.5f, 0.5f);
-
+            int topApexIndex = vertices.Length - 1;
             vertices[topApexIndex] = Vector3.up * length;
             normals[topApexIndex] = Vector3.up;
             uvs[topApexIndex] = new Vector2(0.5f, 1f);
@@ -51,31 +49,40 @@ namespace Zigurous.Graphics
                 uvs[i] = new Vector2((float)i / subdivisions, 0f);
             }
 
-            int[] triangles = new int[subdivisions * 6];
+            int[] triangles = new int[subdivisions * 3];
             int triIndex = 0;
 
             for (int i = 0; i < subdivisions; i++)
             {
-                int next = (i + 1) % subdivisions;
-
-                // Side triangle (clockwise winding)
+                // Clockwise winding
                 triangles[triIndex++] = topApexIndex;
-                triangles[triIndex++] = next;
+                triangles[triIndex++] = (i + 1) % subdivisions;
                 triangles[triIndex++] = i;
-
-                // Bottom cap triangle (clockwise winding facing down)
-                triangles[triIndex++] = bottomCenterIndex;
-                triangles[triIndex++] = i;
-                triangles[triIndex++] = next;
             }
 
             mesh.vertices = vertices;
             mesh.normals = normals;
             mesh.uv = uvs;
-            mesh.triangles = triangles;
+            mesh.SetTriangles(triangles, 0, false);
+            mesh.SetTriangles(ReversedTriangles(triangles), 1, false);
             mesh.RecalculateBounds();
 
             return mesh;
+        }
+
+        private int[] ReversedTriangles(int[] triangles)
+        {
+            int[] reversed = new int[triangles.Length];
+            System.Array.Copy(triangles, reversed, triangles.Length);
+
+            for (int i = 0; i < reversed.Length; i += 3)
+            {
+                int temp = reversed[i];
+                reversed[i] = reversed[i + 1];
+                reversed[i + 1] = temp;
+            }
+
+            return reversed;
         }
 
     }
