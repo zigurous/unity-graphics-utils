@@ -19,11 +19,20 @@ namespace Zigurous.Graphics
         /// <inheritdoc/>
         public override Mesh Create()
         {
-            Mesh mesh = new()
-            {
-                name = "Cone",
-                subMeshCount = 2,
+            CombineInstance[] combine = new CombineInstance[] {
+                new() { mesh = CreateSubmesh(false), transform = Matrix4x4.identity },
+                new() { mesh = CreateSubmesh(true), transform = Matrix4x4.identity },
             };
+
+            Mesh cone = new() { name = "Cone" };
+            cone.CombineMeshes(combine, false);
+            cone.RecalculateBounds();
+            return cone;
+        }
+
+        private Mesh CreateSubmesh(bool flipped)
+        {
+            Mesh mesh = new();
 
             Vector3[] vertices = new Vector3[subdivisions + 1];
             Vector3[] normals = new Vector3[vertices.Length];
@@ -47,6 +56,10 @@ namespace Zigurous.Graphics
                 vertices[i] = new Vector3(x, 0f, z);
                 normals[i] = new Vector3(x, 0f, z).normalized;
                 uvs[i] = new Vector2((float)i / subdivisions, 0f);
+
+                if (flipped) {
+                    normals[i] = -normals[i];
+                }
             }
 
             int[] triangles = new int[subdivisions * 3];
@@ -60,29 +73,26 @@ namespace Zigurous.Graphics
                 triangles[triIndex++] = i;
             }
 
+            if (flipped) {
+                ReverseTriangles(triangles);
+            }
+
             mesh.vertices = vertices;
             mesh.normals = normals;
             mesh.uv = uvs;
-            mesh.SetTriangles(triangles, 0, false);
-            mesh.SetTriangles(ReversedTriangles(triangles), 1, false);
-            mesh.RecalculateBounds();
+            mesh.triangles = triangles;
 
             return mesh;
         }
 
-        private int[] ReversedTriangles(int[] triangles)
+        private void ReverseTriangles(int[] triangles)
         {
-            int[] reversed = new int[triangles.Length];
-            System.Array.Copy(triangles, reversed, triangles.Length);
-
-            for (int i = 0; i < reversed.Length; i += 3)
+            for (int i = 0; i < triangles.Length; i += 3)
             {
-                int temp = reversed[i];
-                reversed[i] = reversed[i + 1];
-                reversed[i + 1] = temp;
+                int temp = triangles[i];
+                triangles[i] = triangles[i + 1];
+                triangles[i + 1] = temp;
             }
-
-            return reversed;
         }
 
     }
